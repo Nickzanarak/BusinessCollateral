@@ -1,0 +1,1 @@
+dotnet ef dbcontext scaffold "Server=localhost\MSSQLSERVER01;Database=BusinessCollateralDB;Trusted_Connection=True;TrustServerCertificate=True;" Microsoft.EntityFrameworkCore.SqlServer --output-dir Domain\Entities --context-dir Infrastructure\Persistence --context AppDbContext --no-onconfiguring --use-database-names
