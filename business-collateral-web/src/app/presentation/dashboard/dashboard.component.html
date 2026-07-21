@@ -1,0 +1,114 @@
+<div class="min-h-screen bg-slate-100">
+  <!-- Topbar -->
+  <nav class="sticky top-0 z-10 border-b border-slate-200 bg-white">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-6 py-3">
+      <div class="leading-tight">
+        <div class="text-sm font-semibold text-slate-800">ระบบสัญญาหลักประกันทางธุรกิจ</div>
+        <div class="text-xs text-slate-400">Business Collateral Contract System</div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <div class="hidden text-right sm:block">
+          <div class="text-sm font-medium text-slate-700">{{ currentUser()?.fullName }}</div>
+          <div class="text-xs text-slate-400">{{ '@' + (currentUser()?.username ?? '') }}</div>
+        </div>
+        <div class="flex h-9 w-9 items-center justify-center rounded-full bg-green-700 text-sm font-semibold text-white">
+          {{ currentUser()?.fullName?.charAt(0) }}
+        </div>
+        <button
+          (click)="onLogout()"
+          class="rounded-md border border-slate-300 px-3 py-1.5 text-sm text-slate-600 transition hover:bg-slate-50"
+        >
+          ออกจากระบบ
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="mx-auto max-w-7xl px-6 py-8">
+    <!-- Page header -->
+    <div class="mb-4 flex items-end justify-between">
+      <div>
+        <h1 class="text-2xl font-bold text-slate-800">รายการสัญญาหลักประกันทางธุรกิจ</h1>
+        <p class="mt-1 text-sm text-slate-500">
+          ทั้งหมด {{ filteredContracts().length }} รายการ
+        </p>
+      </div>
+      <button
+        (click)="goToCreate()"
+        class="inline-flex items-center gap-2 rounded-lg bg-green-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-green-800"
+      >
+        <span class="text-base leading-none">+</span>
+        สร้างสัญญา
+      </button>
+    </div>
+
+    <!-- ช่องค้นหา -->
+    <div class="mb-4">
+      <input
+        type="text"
+        [(ngModel)]="searchText"
+        placeholder="ค้นหาด้วยเลขที่สัญญา หรือ ชื่อลูกหนี้"
+        class="w-full max-w-md rounded-lg border border-slate-300 px-4 py-2.5 text-sm outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
+      />
+    </div>
+
+    <!-- Table card -->
+    <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      <table class="w-full text-left text-sm">
+
+
+        <thead>
+          <tr class="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+            <th class="px-5 py-3 font-medium">ลำดับ</th>
+            <th class="px-5 py-3 font-medium">เลขที่</th>
+            <th class="px-5 py-3 font-medium">สาขา</th>
+            <th class="px-5 py-3 font-medium">ชื่อลูกหนี้</th>
+            <th class="px-5 py-3 font-medium">CIF</th>
+            <th class="px-5 py-3 font-medium">ผู้รับผิดชอบ</th>
+            <th class="px-5 py-3 font-medium">วันที่สร้าง</th>
+            <th class="px-5 py-3 text-center font-medium">จัดการ</th>
+          </tr>
+        </thead>
+
+
+        <tbody class="divide-y divide-slate-100">
+
+          @for (c of filteredContracts(); track c.id; let i = $index) {
+            <tr class="transition hover:bg-slate-50">
+              <td class="px-5 py-3.5 text-slate-500">{{ i + 1 }}</td>
+              <td class="px-5 py-3.5 font-medium text-slate-700">#{{ c.id }}</td>
+              <td class="px-5 py-3.5 text-slate-600">{{ c.branchName }}</td>
+              <td class="px-5 py-3.5 font-medium text-slate-800">{{ c.debtorName }}</td>
+              <td class="px-5 py-3.5 font-mono text-xs text-slate-500">{{ c.cif }}</td>
+              <td class="px-5 py-3.5 text-slate-600">{{ c.createdByName }}</td>
+              <td class="px-5 py-3.5 text-slate-500">{{ c.createDate | date: 'dd/MM/yyyy' }}</td>
+              <td class="px-5 py-3.5 text-center whitespace-nowrap">
+                <button
+                  (click)="goToDetail(c.id)"
+                  class="mr-2 rounded-md border border-slate-300 px-3 py-1 text-xs font-medium text-slate-600 transition hover:border-green-600 hover:text-green-700"
+                >
+                  ดูรายละเอียด
+                </button>
+                <button
+                  (click)="onDelete(c.id)"
+                  class="rounded-md border border-red-300 px-3 py-1 text-xs font-medium text-red-600 transition hover:bg-red-50"
+                >
+                  ลบ
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="8" class="px-5 py-12 text-center text-slate-400">
+                ไม่พบสัญญาที่ค้นหา
+              </td>
+            </tr>
+          }
+
+
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>

@@ -1,0 +1,67 @@
+<div class="flex min-h-screen bg-slate-100">
+
+  <!-- ซ้าย: แบรนด์ (ซ่อนบนจอเล็ก) -->
+  <div class="hidden w-1/2 flex-col justify-between bg-gradient-to-br from-green-700 to-green-900 p-12 text-white lg:flex">
+    <div>
+    </div>
+    <div>
+      <h2 class="text-3xl font-bold leading-snug">ระบบสัญญา<br />หลักประกันทางธุรกิจ</h2>
+      <p class="mt-4 max-w-md text-sm leading-relaxed text-green-100">
+        จัดการสัญญาหลักประกันทางธุรกิจอย่างเป็นระบบ ปลอดภัย และตรวจสอบได้
+      </p>
+    </div>
+    <div class="text-xs text-green-200">
+      © {{ currentYear }} Business Collateral Contract System
+    </div>
+  </div>
+
+  <!-- ขวา: ฟอร์ม -->
+  <div class="flex w-full items-center justify-center p-6 lg:w-1/2">
+    <div class="w-full max-w-md">
+
+      <!-- หัว (โชว์เฉพาะจอเล็ก เพราะจอใหญ่มีฝั่งซ้ายแล้ว) -->
+      <div class="mb-8 text-center lg:text-left">
+        <h1 class="text-2xl font-bold text-slate-800">เข้าสู่ระบบ</h1>
+        <p class="mt-1 text-sm text-slate-500">กรุณาเข้าสู่ระบบเพื่อเริ่มใช้งาน</p>
+      </div>
+
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="space-y-5">
+
+        <div>
+          <label class="mb-1.5 block text-sm font-medium text-slate-700">ชื่อผู้ใช้</label>
+          <input
+            type="text"
+            formControlName="username"
+            placeholder="กรอกชื่อผู้ใช้"
+            class="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-sm outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
+          />
+        </div>
+
+        <div>
+          <label class="mb-1.5 block text-sm font-medium text-slate-700">รหัสผ่าน</label>
+          <input
+            type="password"
+            formControlName="password"
+            placeholder="กรอกรหัสผ่าน"
+            class="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-sm outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
+          />
+        </div>
+
+        @if (errorMessage()) {
+          <div class="rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-600">
+            {{ errorMessage() }}
+          </div>
+        }
+
+        <button
+          type="submit"
+          class="w-full rounded-lg bg-green-700 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-green-800 focus:ring-2 focus:ring-green-200"
+        >
+          เข้าสู่ระบบ
+        </button>
+
+      </form>
+
+    </div>
+  </div>
+</div>

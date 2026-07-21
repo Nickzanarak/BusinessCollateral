@@ -1,0 +1,13 @@
+@import "tailwindcss";
+
+* {
+  font-family: 'Sarabun', sans-serif;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: #16a34a;
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.1);
+}

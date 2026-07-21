@@ -1,0 +1,258 @@
+<div class="min-h-screen bg-slate-100">
+  <nav class="border-b border-slate-200 bg-white">
+    <div class="mx-auto flex max-w-4xl items-center justify-between px-6 py-3">
+      <span class="text-sm font-semibold text-slate-800">รายละเอียดสัญญาหลักประกันทางธุรกิจ</span>
+      <button (click)="goBack()" class="rounded-md border border-slate-300 px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-50"> กลับ </button>
+    </div>
+  </nav>
+
+  <main class="mx-auto max-w-4xl px-6 py-8">
+
+    @if (loading()) {
+      <div class="rounded-xl border border-slate-200 bg-white p-12 text-center text-slate-400">กำลังโหลด...</div>
+    } @else if (contract(); as c) {
+      <div class="space-y-6">
+
+        <!-- หัวเรื่อง -->
+        <div class="overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br from-green-700 to-green-900 text-white shadow-sm">
+          <div class="px-8 py-7">
+            <div class="flex items-start justify-between">
+              <div>
+                <p class="text-xs font-medium uppercase tracking-widest text-green-200">สัญญาหลักประกันทางธุรกิจ</p>
+                <h1 class="mt-1 text-3xl font-bold">เลขที่ #{{ c.id }}</h1>
+              </div>
+              <span class="rounded-full bg-white/15 px-4 py-1.5 text-sm font-medium backdrop-blur">
+                {{ c.collateralType === 'deposit' ? 'หลักประกันเงินฝาก' : c.collateralType === 'machine' ? 'หลักประกันเครื่องจักร' : '-' }}
+              </span>
+            </div>
+            <div class="mt-6 grid grid-cols-2 gap-x-8 gap-y-4 sm:grid-cols-4">
+              <div>
+                <p class="text-xs text-green-200">สาขา</p>
+                <p class="mt-0.5 text-sm font-medium">{{ c.branchName }}</p>
+              </div>
+              <div>
+                <p class="text-xs text-green-200">สถานที่จัดทำ</p>
+                <p class="mt-0.5 text-sm font-medium">{{ c.location }}</p>
+              </div>
+              <div>
+                <p class="text-xs text-green-200">วันที่จัดทำ</p>
+                <p class="mt-0.5 text-sm font-medium">{{ c.contractDate | date: 'dd/MM/yyyy' }}</p>
+              </div>
+              <div>
+                <p class="text-xs text-green-200">ผู้รับผิดชอบ</p>
+                <p class="mt-0.5 text-sm font-medium">{{ c.createdByName }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ลูกหนี้ -->
+        @if (c.debtor; as d) {
+          <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <h2 class="mb-5 flex items-center gap-2 text-base font-semibold text-slate-800">
+              <span class="h-5 w-1 rounded-full bg-green-600"></span>ข้อมูลลูกหนี้
+            </h2>
+            <div class="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3">
+              <div>
+                <p class="text-xs text-slate-400">ชื่อ-นามสกุล</p>
+                <p class="mt-0.5 text-sm font-medium text-slate-800">{{ d.prefixName }}{{ d.fullName }}</p>
+              </div>
+              <div>
+                <p class="text-xs text-slate-400">เลขบัตรประชาชน</p>
+                <p class="mt-0.5 text-sm text-slate-700">{{ d.idCardNo }}</p>
+              </div>
+              <div>
+                <p class="text-xs text-slate-400">กลุ่ม</p>
+                <p class="mt-0.5 text-sm text-slate-700">{{ d.groupCode }}</p>
+              </div>
+              <div>
+                <p class="text-xs text-slate-400">CIF</p>
+                <p class="mt-0.5 text-sm text-slate-700">{{ d.cif }}</p>
+              </div>
+              <div>
+                <p class="text-xs text-slate-400">จังหวัด</p>
+                <p class="mt-0.5 text-sm text-slate-700">{{ d.province }}</p>
+              </div>
+            </div>
+          </section>
+        }
+
+        <!-- เงินกู้ -->
+        @if (c.loan; as l) {
+          <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <h2 class="mb-5 flex items-center gap-2 text-base font-semibold text-slate-800">
+              <span class="h-5 w-1 rounded-full bg-green-600"></span>ข้อมูลสัญญาเงินกู้
+            </h2>
+            <div class="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3">
+              <div>
+                <p class="text-xs text-slate-400">เจ้าหนี้</p>
+                <p class="mt-0.5 text-sm font-medium text-slate-800">{{ l.creditorName }}</p>
+              </div>
+              <div>
+                <p class="text-xs text-slate-400">เลขที่บัญชี</p>
+                <p class="mt-0.5 text-sm text-slate-700">{{ l.accountNo }}</p>
+              </div>
+              <div>
+                <p class="text-xs text-slate-400">วันที่เปิดบัญชี</p>
+                <p class="mt-0.5 text-sm text-slate-700">{{ l.openDate | date: 'dd/MM/yyyy' }}</p>
+              </div>
+              <div>
+                <p class="text-xs text-slate-400">วงเงิน</p>
+                <p class="mt-0.5 text-sm font-semibold text-slate-800">{{ l.creditLimit | number }} บาท</p>
+              </div>
+              <div>
+                <p class="text-xs text-slate-400">อัตราดอกเบี้ย</p>
+                <p class="mt-0.5 text-sm text-slate-700">{{ l.interestRate }}%</p>
+              </div>
+              <div class="col-span-2 sm:col-span-3">
+                <p class="text-xs text-slate-400">จำนวนเงิน (ตัวอักษร)</p>
+                <p class="mt-0.5 text-sm text-slate-700">{{ l.amountText }}</p>
+              </div>
+            </div>
+          </section>
+        }
+
+        <!-- ผู้ค้ำ -->
+        <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div class="flex items-center gap-2 px-6 py-5">
+            <span class="h-5 w-1 rounded-full bg-green-600"></span>
+            <h2 class="text-base font-semibold text-slate-800">ผู้ให้หลักประกัน</h2>
+            <span class="ml-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-500">{{ c.guarantors.length }} คน</span>
+          </div>
+          <table class="w-full text-left text-sm">
+            <thead>
+              <tr class="border-y border-slate-200 bg-slate-50 text-xs text-slate-500">
+                <th class="px-6 py-3 font-medium">ชื่อ-นามสกุล</th>
+                <th class="px-6 py-3 font-medium">เลขบัตรประชาชน</th>
+                <th class="px-6 py-3 font-medium">CIF</th>
+                <th class="px-6 py-3 font-medium">จังหวัด</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              @for (g of c.guarantors; track g.id) {
+                <tr class="hover:bg-slate-50">
+                  <td class="px-6 py-3.5 font-medium text-slate-800">{{ g.prefixName }}{{ g.fullName }}</td>
+                  <td class="px-6 py-3.5 text-slate-600">{{ g.idCardNo }}</td>
+                  <td class="px-6 py-3.5 text-slate-600">{{ g.cif }}</td>
+                  <td class="px-6 py-3.5 text-slate-600">{{ g.province }}</td>
+                </tr>
+              } @empty {
+                <tr><td colspan="4" class="px-6 py-8 text-center text-slate-400">ไม่มีข้อมูล</td></tr>
+              }
+            </tbody>
+          </table>
+        </section>
+
+        <!-- หลักประกัน: เงินฝาก -->
+        @if (c.collateralType === 'deposit') {
+          <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div class="flex items-center gap-2 px-6 py-5">
+              <span class="h-5 w-1 rounded-full bg-green-600"></span>
+              <h2 class="text-base font-semibold text-slate-800">หลักประกันประเภทเงินฝาก</h2>
+            </div>
+            <table class="w-full text-left text-sm">
+              <thead>
+                <tr class="border-y border-slate-200 bg-slate-50 text-xs text-slate-500">
+                  <th class="px-6 py-3 font-medium">ประเภทบัญชี</th>
+                  <th class="px-6 py-3 font-medium">เลขที่บัญชี</th>
+                  <th class="px-6 py-3 font-medium">ชื่อบัญชี</th>
+                  <th class="px-6 py-3 text-right font-medium">มูลค่า (บาท)</th>
+                  <th class="px-6 py-3 text-right font-medium">จำนวนที่ใช้ค้ำ (บาท)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                @for (d of c.deposits; track $index) {
+                  <tr class="hover:bg-slate-50">
+                    <td class="px-6 py-3.5 text-slate-600">{{ d.accountTypeName }}</td>
+                    <td class="px-6 py-3.5 text-slate-600">{{ d.accountNo }}</td>
+                    <td class="px-6 py-3.5 font-medium text-slate-800">{{ d.accountName }}</td>
+                    <td class="px-6 py-3.5 text-right text-slate-600">{{ d.collateralValue | number }}</td>
+                    <td class="px-6 py-3.5 text-right font-medium text-slate-800">{{ d.collateralAmount | number }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </section>
+        }
+
+        <!-- หลักประกัน: เครื่องจักร -->
+        @if (c.collateralType === 'machine') {
+          <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div class="flex items-center gap-2 px-6 py-5">
+              <span class="h-5 w-1 rounded-full bg-green-600"></span>
+              <h2 class="text-base font-semibold text-slate-800">หลักประกันประเภทเครื่องจักร</h2>
+            </div>
+            <table class="w-full text-left text-sm">
+              <thead>
+                <tr class="border-y border-slate-200 bg-slate-50 text-xs text-slate-500">
+                  <th class="px-6 py-3 font-medium">ชื่อเครื่องจักร</th>
+                  <th class="px-6 py-3 font-medium">ทะเบียน</th>
+                  <th class="px-6 py-3 font-medium">ยี่ห้อ</th>
+                  <th class="px-6 py-3 text-right font-medium">มูลค่า (บาท)</th>
+                  <th class="px-6 py-3 text-right font-medium">จำนวนที่ใช้ค้ำ (บาท)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                @for (m of c.machines; track $index) {
+                  <tr class="hover:bg-slate-50">
+                    <td class="px-6 py-3.5 font-medium text-slate-800">{{ m.machineName }}</td>
+                    <td class="px-6 py-3.5">
+                      <span class="rounded-full px-2.5 py-0.5 text-xs font-medium"
+                        [class.bg-green-50]="m.isRegistered" [class.text-green-700]="m.isRegistered"
+                        [class.bg-slate-100]="!m.isRegistered" [class.text-slate-500]="!m.isRegistered">
+                        {{ m.isRegistered ? 'มีทะเบียน' : 'ไม่มีทะเบียน' }}
+                      </span>
+                    </td>
+                    <td class="px-6 py-3.5 text-slate-600">{{ m.brand }}</td>
+                    <td class="px-6 py-3.5 text-right text-slate-600">{{ m.collateralValue | number }}</td>
+                    <td class="px-6 py-3.5 text-right font-medium text-slate-800">{{ m.collateralAmount | number }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </section>
+        }
+
+        <!-- ยอดรวม (เน้น) -->
+        <section class="rounded-2xl border border-green-200 bg-green-50 p-6 shadow-sm">
+          <h2 class="mb-4 flex items-center gap-2 text-base font-semibold text-green-800">
+            <span class="h-5 w-1 rounded-full bg-green-600"></span>จำนวนเงินที่ใช้เป็นหลักประกันทุกทรัพย์
+          </h2>
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p class="text-xs text-green-600">รวมทั้งสิ้น (ตัวอักษร)</p>
+              <p class="mt-0.5 text-sm font-medium text-green-900">{{ c.totalCollateralAmountText }}</p>
+            </div>
+            <div class="text-right">
+              <p class="text-3xl font-bold text-green-800">{{ c.totalCollateralAmount | number }}</p>
+              <p class="text-xs text-green-600">บาท</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ผู้ลงนาม -->
+        @if (c.signatory; as s) {
+          <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <h2 class="mb-5 flex items-center gap-2 text-base font-semibold text-slate-800">
+              <span class="h-5 w-1 rounded-full bg-green-600"></span>ผู้ลงนาม
+            </h2>
+            <div class="grid grid-cols-2 gap-6">
+              <div>
+                <p class="text-xs text-slate-400">ผู้รับหลักประกัน</p>
+                <p class="mt-0.5 text-sm font-medium text-slate-800">{{ s.receiverName }}</p>
+              </div>
+              <div>
+                <p class="text-xs text-slate-400">พยานและผู้รับรอง</p>
+                <p class="mt-0.5 text-sm font-medium text-slate-800">{{ s.witness1Name }}</p>
+              </div>
+            </div>
+          </section>
+        }
+
+      </div>
+    } @else {
+      <div class="rounded-xl border border-slate-200 bg-white p-12 text-center text-slate-400">ไม่พบสัญญา</div>
+    }
+
+  </main>
+</div>

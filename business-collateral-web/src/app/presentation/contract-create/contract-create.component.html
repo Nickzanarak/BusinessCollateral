@@ -1,0 +1,610 @@
+<div class="min-h-screen bg-slate-100">
+  <nav class="border-b border-slate-200 bg-white">
+    <div class="mx-auto flex max-w-4xl items-center justify-between px-6 py-3">
+      <span class="text-sm font-semibold text-slate-800">สร้างสัญญาหลักประกันทางธุรกิจ</span>
+      <button (click)="goBack()" class="rounded-md border border-slate-300 px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-50"> กลับ</button>
+    </div>
+  </nav>
+
+  <main class="mx-auto max-w-4xl px-6 py-8">
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-6">
+
+      <!-- 1. รายละเอียดสัญญา -->
+      <section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h2 class="mb-4 border-b border-slate-100 pb-2 text-base font-semibold text-slate-800">รายละเอียดสัญญาหลักประกัน</h2>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="mb-1 block text-sm text-slate-600">สาขา <span class="text-red-500">*</span></label>
+            <select formControlName="branchId"
+              [class.text-slate-400]="!form.value.branchId"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none">
+              <option [ngValue]="null" disabled>เลือกสาขา</option>
+              @for (b of branches(); track b.id) { <option [ngValue]="b.id" class="text-slate-800">{{ b.name }}</option> }
+            </select>
+          </div>
+          <div>
+            <label class="mb-1 block text-sm text-slate-600">สถานที่จัดทำ <span class="text-red-500">*</span></label>
+            <input type="text" formControlName="location" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none" />
+          </div>
+          <div>
+            <label class="mb-1 block text-sm text-slate-600">วันที่จัดทำ <span class="text-red-500">*</span></label>
+            <input type="date" formControlName="contractDate"
+              [class.text-slate-400]="!form.value.contractDate"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none" />
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. ผู้ให้หลักประกัน -->
+      <section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div class="mb-4 flex items-center justify-between border-b border-slate-100 pb-2">
+          <h2 class="text-base font-semibold text-slate-800">ข้อมูลผู้ให้หลักประกัน</h2>
+          <button type="button" (click)="openAddGuarantor()" class="rounded-md bg-green-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-green-800">+ เพิ่มผู้ให้หลักประกัน</button>
+        </div>
+        <table class="w-full text-left text-sm">
+          <thead>
+            <tr class="border-b border-slate-200 text-xs text-slate-800">
+              <th class="px-3 py-2.5 font-medium">ประเภทผู้ให้หลักประกัน</th>
+              <th class="px-3 py-2.5 font-medium">ชื่อผู้ให้หลักประกัน</th>
+              <th class="px-3 py-2.5 font-medium">หมายเลขบัตรประจำตัวประชาชน</th>
+              <th class="px-3 py-2.5 font-medium">CIF</th>
+              <th class="px-3 py-2.5 text-center font-medium">จัดการ</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            @for (g of guarantors.controls; track $index) {
+              <tr class="hover:bg-slate-50">
+                <td class="px-3 py-3 text-slate-600">{{ personTypeName(g.value.personTypeId) }}</td>
+                <td class="px-3 py-3 font-medium text-slate-800">{{ g.value.firstName }} {{ g.value.lastName }}</td>
+                <td class="px-3 py-3 text-slate-600">{{ g.value.idCardNo }}</td>
+                <td class="px-3 py-3 text-slate-600">{{ g.value.cif }}</td>
+
+                <td class="px-3 py-3 text-center whitespace-nowrap">
+                  <button type="button" (click)="openEditGuarantor($index)"
+                    class="mr-2 rounded-md border border-amber-300 px-3 py-1 text-xs font-medium text-amber-600 transition hover:bg-amber-50">
+                    แก้ไข
+                  </button>
+                  <button type="button" (click)="removeGuarantor($index)"
+                    class="rounded-md border border-red-300 px-3 py-1 text-xs font-medium text-red-600 transition hover:bg-red-50">
+                    ลบ
+                  </button>
+                </td>
+
+              </tr>
+            } @empty {
+              <tr><td colspan="5" class="px-3 py-8 text-center text-slate-400">ยังไม่ได้เพิ่มผู้ให้หลักประกัน</td></tr>
+            }
+          </tbody>
+        </table>
+      </section>
+
+      <!-- 3. ข้อมูลลูกหนี้ -->
+      <section formGroupName="debtor" class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h2 class="mb-4 border-b border-slate-100 pb-2 text-base font-semibold text-slate-800">ข้อมูลลูกหนี้</h2>
+        <div class="grid grid-cols-2 gap-4">
+
+
+          <div>
+            <label class="mb-1 block text-sm text-slate-600">ประเภทลูกหนี้ <span class="text-red-500">*</span></label>
+            <select formControlName="personTypeId"
+              [class.text-slate-400]="!debtorForm.value.personTypeId"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none">
+              <option [ngValue]="null" disabled>เลือก</option>
+              @for (p of personTypes(); track p.id) { <option [ngValue]="p.id" class="text-slate-800">{{ p.name }}</option> }
+            </select>
+          </div>
+          <div>
+            <label class="mb-1 block text-sm text-slate-600">คำนำหน้าชื่อ <span class="text-red-500">*</span></label>
+            <select formControlName="prefixId"
+              [class.text-slate-400]="!debtorForm.value.prefixId"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none">
+              <option [ngValue]="null" disabled>เลือก</option>
+              @for (p of prefixes(); track p.id) { <option [ngValue]="p.id" class="text-slate-800">{{ p.name }}</option> }
+            </select>
+          </div>
+
+
+          <div>
+            <label class="mb-1 block text-sm text-slate-600">ชื่อ <span class="text-red-500">*</span></label>
+            <input type="text" formControlName="firstName" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none" />
+          </div>
+          <div>
+            <label class="mb-1 block text-sm text-slate-600">นามสกุล <span class="text-red-500">*</span></label>
+            <input type="text" formControlName="lastName" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none" />
+          </div>
+          <div>
+            <label class="mb-1 block text-sm text-slate-600">หมายเลขบัตรประจำตัวประชาชน <span class="text-red-500">*</span></label>
+            <input type="text" formControlName="idCardNo" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none" />
+          </div>
+          <div>
+            <label class="mb-1 block text-sm text-slate-600">กลุ่ม <span class="text-red-500">*</span></label>
+            <input type="text" formControlName="groupCode" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none" />
+          </div>
+          <div>
+            <label class="mb-1 block text-sm text-slate-600">CIF <span class="text-red-500">*</span></label>
+            <input type="text" formControlName="cif" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="mt-4 border-t border-slate-100 pt-4">
+          <p class="mb-3 text-sm font-medium text-slate-500">ที่อยู่</p>
+          <div class="grid grid-cols-2 gap-4">
+            <div><label class="mb-1 block text-xs text-slate-500">เลขที่ <span class="text-red-500">*</span></label><input type="text" formControlName="addressNo" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none" /></div>
+            <div><label class="mb-1 block text-xs text-slate-500">หมู่ที่</label><input type="text" formControlName="moo" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none" /></div>
+            <div><label class="mb-1 block text-xs text-slate-500">อาคาร</label><input type="text" formControlName="building" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none" /></div>
+            <div><label class="mb-1 block text-xs text-slate-500">เลขที่ห้อง</label><input type="text" formControlName="roomNo" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none" /></div>
+            <div><label class="mb-1 block text-xs text-slate-500">ชั้นที่</label><input type="text" formControlName="floor" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none" /></div>
+            <div><label class="mb-1 block text-xs text-slate-500">หมู่บ้าน</label><input type="text" formControlName="village" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none" /></div>
+            <div><label class="mb-1 block text-xs text-slate-500">ตรอก/ซอย</label><input type="text" formControlName="alley" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none" /></div>
+            <div><label class="mb-1 block text-xs text-slate-500">ถนน</label><input type="text" formControlName="road" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none" /></div>
+            <div><label class="mb-1 block text-xs text-slate-500">จังหวัด <span class="text-red-500">*</span></label><input type="text" formControlName="province" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none" /></div>
+            <div><label class="mb-1 block text-xs text-slate-500">อำเภอ/เขต <span class="text-red-500">*</span></label><input type="text" formControlName="district" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none" /></div>
+            <div><label class="mb-1 block text-xs text-slate-500">ตำบล/แขวง <span class="text-red-500">*</span></label><input type="text" formControlName="subDistrict" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none" /></div>
+            <div><label class="mb-1 block text-xs text-slate-500">รหัสไปรษณีย์ <span class="text-red-500">*</span></label><input type="text" formControlName="postalCode" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none" /></div>
+            <div><label class="mb-1 block text-xs text-slate-500">โทรศัพท์ <span class="text-red-500">*</span></label><input type="text" formControlName="phone" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none" /></div>
+            <div><label class="mb-1 block text-xs text-slate-500">สัญชาติ</label><input type="text" formControlName="nationality" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none" /></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. ข้อมูลสัญญาเงินกู้ -->
+      <section formGroupName="loan" class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h2 class="mb-4 border-b border-slate-100 pb-2 text-base font-semibold text-slate-800">ข้อมูลสัญญาเงินกู้</h2>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="mb-1 block text-sm text-slate-600">เจ้าหนี้ตามหนังสือค้ำประกัน <span class="text-red-500">*</span></label>
+            <input type="text" formControlName="creditorName" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none" />
+          </div>
+          <div>
+            <label class="mb-1 block text-sm text-slate-600">เลขที่บัญชีเงินกู้ <span class="text-red-500">*</span></label>
+            <input type="text" formControlName="accountNo" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none" />
+          </div>
+
+          <div>
+            <label class="mb-1 block text-sm text-slate-600">วันที่เปิดบัญชี <span class="text-red-500">*</span></label>
+            <input type="date" formControlName="openDate"
+              [class.text-slate-400]="!form.get('loan.openDate')?.value"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none" />
+          </div>
+
+          <div>
+            <label class="mb-1 block text-sm text-slate-600">Credit Limit (บาท) <span class="text-red-500">*</span></label>  
+            <input type="number" formControlName="creditLimit" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none" />
+          </div>
+          <div>
+            <label class="mb-1 block text-sm text-slate-600">จำนวนเงิน (ตัวอักษร)</label>
+            <input type="text" [value]="creditLimitText()" readonly class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-500 focus:outline-none" />
+          </div>
+
+          <div>
+            <label class="mb-1 block text-sm text-slate-600">อัตราดอกเบี้ย (%) <span class="text-red-500">*</span></label>
+            <input type="number" step="0.001" min="0" max="100" formControlName="interestRate" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none" />
+          </div>
+
+        </div>
+      </section>
+
+      <!-- 5. รายละเอียดหลักประกัน -->
+      <section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h2 class="mb-4 border-b border-slate-100 pb-2 text-base font-semibold text-slate-800">รายละเอียดหลักประกัน</h2>
+
+        <p class="mb-2 text-sm text-slate-600">ประเภทหลักประกัน <span class="text-red-500">*</span></p>
+        <div class="mb-6 grid grid-cols-2 gap-4">
+
+
+          <button type="button" (click)="selectCollateralType('deposit')"
+            [disabled]="collateralType() === 'machine' && machines.length > 0"
+            class="flex items-center gap-3 rounded-lg border-2 px-4 py-3 text-left transition disabled:cursor-not-allowed disabled:opacity-40"
+            [class.border-green-600]="collateralType() === 'deposit'"
+            [class.bg-green-50]="collateralType() === 'deposit'"
+            [class.border-slate-200]="collateralType() !== 'deposit'">
+            <span class="flex h-6 w-6 items-center justify-center rounded-md border-2 transition"
+              [class.border-green-600]="collateralType() === 'deposit'"
+              [class.bg-green-600]="collateralType() === 'deposit'"
+              [class.border-slate-300]="collateralType() !== 'deposit'">
+              @if (collateralType() === 'deposit') { <span class="text-sm font-bold text-white">✓</span> }
+            </span>
+            <span class="text-sm font-medium text-slate-700">เงินฝาก</span>
+          </button>
+
+
+          <button type="button" (click)="selectCollateralType('machine')"
+            [disabled]="collateralType() === 'deposit' && deposits.length > 0"
+            class="flex items-center gap-3 rounded-lg border-2 px-4 py-3 text-left transition disabled:cursor-not-allowed disabled:opacity-40"
+            [class.border-green-600]="collateralType() === 'machine'"
+            [class.bg-green-50]="collateralType() === 'machine'"
+            [class.border-slate-200]="collateralType() !== 'machine'">
+            <span class="flex h-6 w-6 items-center justify-center rounded-md border-2 transition"
+              [class.border-green-600]="collateralType() === 'machine'"
+              [class.bg-green-600]="collateralType() === 'machine'"
+              [class.border-slate-300]="collateralType() !== 'machine'">
+              @if (collateralType() === 'machine') { <span class="text-sm font-bold text-white">✓</span> }
+            </span>
+            <span class="text-sm font-medium text-slate-700">เครื่องจักร</span>
+          </button>
+
+        </div>
+
+        @if (collateralType() === 'deposit') {
+          <div class="overflow-hidden rounded-lg border border-slate-200">
+            <div class="flex items-center justify-between bg-slate-50 px-4 py-3">
+              <h3 class="text-sm font-semibold text-slate-700">หลักประกันประเภทเงินฝาก</h3>
+              <button type="button" (click)="openAddDeposit()" class="rounded-md bg-green-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-green-800">+ เพิ่มบัญชีเงินฝาก</button>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead>
+                  <tr class="border-y border-slate-200 bg-slate-50 text-xs text-slate-800">
+                    <th class="whitespace-nowrap px-4 py-3 font-medium">ประเภทบัญชี</th>
+                    <th class="whitespace-nowrap px-4 py-3 font-medium">เลขที่บัญชี</th>
+                    <th class="whitespace-nowrap px-4 py-3 font-medium">ชื่อบัญชี</th>
+                    <th class="whitespace-nowrap px-4 py-3 text-right font-medium">มูลค่าหลักประกัน (บาท)</th>
+                    <th class="whitespace-nowrap px-4 py-3 text-right font-medium">จำนวนที่ใช้ค้ำ (บาท)</th>
+                    <th class="whitespace-nowrap px-4 py-3 text-center font-medium">จัดการ</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  @for (d of deposits.controls; track $index) {
+                    <tr class="hover:bg-slate-50">
+                      <td class="whitespace-nowrap px-4 py-3 text-slate-600">{{ depositAccountTypeName(d.value.depositAccountTypeId) }}</td>
+                      <td class="whitespace-nowrap px-4 py-3 text-slate-600">{{ d.value.accountNo }}</td>
+                      <td class="whitespace-nowrap px-4 py-3 font-medium text-slate-800">{{ d.value.accountName }}</td>
+                      <td class="whitespace-nowrap px-4 py-3 text-right text-slate-600">{{ d.value.collateralValue | number }}</td>
+                      <td class="whitespace-nowrap px-4 py-3 text-right text-slate-600">{{ d.value.collateralAmount | number }}</td>
+                      <td class="whitespace-nowrap px-4 py-3 text-center">
+                        <button type="button" (click)="openEditDeposit($index)"
+                          class="mr-2 rounded-md border border-amber-300 px-3 py-1 text-xs font-medium text-amber-600 transition hover:bg-amber-50">
+                          แก้ไข
+                        </button>
+                        <button type="button" (click)="removeDeposit($index)"
+                          class="rounded-md border border-red-300 px-3 py-1 text-xs font-medium text-red-600 transition hover:bg-red-50">
+                          ลบ
+                        </button>
+                      </td>
+                    </tr>
+                  } @empty {
+                    <tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">ยังไม่มีข้อมูลหลักประกัน</td></tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+
+
+          </div>
+        }
+
+        @if (collateralType() === 'machine') {
+          <div class="overflow-hidden rounded-lg border border-slate-200">
+            <div class="flex items-center justify-between bg-slate-50 px-4 py-3">
+              <h3 class="text-sm font-semibold text-slate-700">หลักประกันประเภทเครื่องจักร</h3>
+              <button type="button" (click)="openAddMachine()" class="rounded-md bg-green-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-green-800">+ เพิ่มเครื่องจักร</button>
+            </div>
+            <table class="w-full text-left text-sm">
+
+              <thead>
+                <tr class="border-y border-slate-200 bg-slate-50 text-xs text-slate-800">
+                  <th class="whitespace-nowrap px-4 py-3 font-medium">ชื่อเครื่องจักร</th>
+                  <th class="whitespace-nowrap px-4 py-3 font-medium">ทะเบียน</th>
+                  <th class="whitespace-nowrap px-4 py-3 font-medium">ยี่ห้อ</th>
+                  <th class="whitespace-nowrap px-4 py-3 text-right font-medium">มูลค่าหลักประกัน (บาท)</th>
+                  <th class="whitespace-nowrap px-4 py-3 text-right font-medium">จำนวนที่ใช้ค้ำ (บาท)</th>
+                  <th class="whitespace-nowrap px-4 py-3 text-center font-medium">จัดการ</th>
+                </tr>
+              </thead>
+
+              <tbody class="divide-y divide-slate-100">
+                @for (m of machines.controls; track $index) {
+                  <tr class="hover:bg-slate-50">
+                    <td class="px-4 py-3 font-medium text-slate-800">{{ m.value.machineName }}</td>
+                    <td class="px-4 py-3 text-slate-600">{{ m.value.isRegistered ? 'มีทะเบียน' : 'ไม่มีทะเบียน' }}</td>
+                    <td class="px-4 py-3 text-slate-600">{{ m.value.brand }}</td>
+                    <td class="px-4 py-3 text-right text-slate-600">{{ m.value.collateralValue | number }}</td>
+                    <td class="px-4 py-3 text-right text-slate-600">{{ m.value.collateralAmount | number }}</td>
+
+
+                    <td class="px-4 py-3 text-center whitespace-nowrap">
+                      <button type="button" (click)="openEditMachine($index)"
+                        class="mr-2 rounded-md border border-amber-300 px-3 py-1 text-xs font-medium text-amber-600 transition hover:bg-amber-50">
+                        แก้ไข
+                      </button>
+                      <button type="button" (click)="removeMachine($index)"
+                        class="rounded-md border border-red-300 px-3 py-1 text-xs font-medium text-red-600 transition hover:bg-red-50">
+                        ลบ
+                      </button>
+                    </td>
+
+
+                  </tr>
+                } @empty {
+                  <tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">ยังไม่มีข้อมูลหลักประกัน</td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+
+        @if (collateralType()) {
+          <div class="mt-4 grid grid-cols-2 gap-4">
+            <div>
+              <label class="mb-1 block text-sm text-slate-600">มูลค่าหลักประกันรวม (บาท)</label>
+              <input type="text" [value]="totalCollateral() | number" readonly class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 focus:outline-none" />
+            </div>
+            <div>
+              <label class="mb-1 block text-sm text-slate-600">มูลค่าหลักประกันรวม (ตัวอักษร)</label>
+              <input type="text" [value]="totalCollateralText()" readonly class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-500 focus:outline-none" />
+            </div>
+          </div>
+        }
+      </section>
+
+      <!-- 6. จำนวนเงินที่ใช้เป็นหลักประกันทุกทรัพย์ -->
+      <!-- 6. จำนวนเงินที่ใช้เป็นหลักประกันทุกทรัพย์ -->
+      <section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h2 class="mb-4 border-b border-slate-100 pb-2 text-base font-semibold text-slate-800">จำนวนเงินที่ใช้เป็นหลักประกันทุกทรัพย์</h2>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="mb-1 block text-sm text-slate-600">จำนวนเงินที่ใช้เป็นหลักประกันรวม (บาท) <span class="text-red-500">*</span></label>
+            <input type="text" [value]="totalCollateral() | number" readonly class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 focus:outline-none" />
+          </div>
+          <div>
+            <label class="mb-1 block text-sm text-slate-600">จำนวนเงินที่ใช้เป็นหลักประกันรวม (ตัวอักษร) <span class="text-red-500">*</span></label>
+            <input type="text" [value]="totalCollateralText()" readonly class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-500 focus:outline-none" />
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. ผู้ลงนาม -->
+      <section formGroupName="signatory" class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h2 class="mb-4 border-b border-slate-100 pb-2 text-base font-semibold text-slate-800">ผู้ลงนาม</h2>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="mb-1 block text-sm text-slate-600">ชื่อผู้รับหลักประกัน <span class="text-red-500">*</span></label>
+            <select formControlName="receiverUserId"
+              [class.text-slate-400]="!form.get('signatory.receiverUserId')?.value"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none">
+              <option [ngValue]="null" disabled>เลือกผู้รับหลักประกัน</option>
+              @for (u of users(); track u.id) {
+                @if (u.id !== form.get('signatory.witness1UserId')?.value) {
+                  <option [ngValue]="u.id" class="text-slate-800">{{ u.fullName }}</option>
+                }
+              }
+            </select>
+          </div>
+          <div>
+            <label class="mb-1 block text-sm text-slate-600">ชื่อพยานและผู้รับรอง <span class="text-red-500">*</span></label>
+            <select formControlName="witness1UserId"
+              [class.text-slate-400]="!form.get('signatory.witness1UserId')?.value"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none">
+              <option [ngValue]="null" disabled>เลือกพยาน</option>
+              @for (u of users(); track u.id) {
+                @if (u.id !== form.get('signatory.receiverUserId')?.value) {
+                  <option [ngValue]="u.id" class="text-slate-800">{{ u.fullName }}</option>
+                }
+              }
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- ปุ่ม -->
+      <div class="flex justify-end gap-3">
+        <button type="button" (click)="goBack()" class="rounded-lg border border-slate-300 px-5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50">ยกเลิก</button>
+        <button type="submit" class="rounded-lg bg-green-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-green-800">บันทึก</button>
+      </div>
+
+      <!-- ===== Popup ผู้ให้หลักประกัน ===== -->
+      @if (showGuarantorPopup()) {
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div class="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-xl bg-white shadow-xl">
+            <div class="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+              <h3 class="font-semibold text-slate-800">ข้อมูลผู้ให้หลักประกัน</h3>
+              <button type="button" (click)="showGuarantorPopup.set(false)" class="text-slate-400 hover:text-slate-600">✕</button>
+            </div>
+
+            <div class="space-y-4 p-6" [formGroup]="guarantorForm">
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <label class="mb-1 block text-sm text-slate-600">ประเภทผู้ให้หลักประกัน <span class="text-red-500">*</span></label>
+                  <select formControlName="personTypeId"
+                    [class.text-slate-400]="!guarantorForm.value.personTypeId"
+                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    <option [ngValue]="null" disabled>เลือก</option>
+                    @for (p of personTypes(); track p.id) { <option [ngValue]="p.id" class="text-slate-800">{{ p.name }}</option> }
+                  </select>
+                </div>
+                <div>
+                  <label class="mb-1 block text-sm text-slate-600">คำนำหน้าชื่อ <span class="text-red-500">*</span></label>
+                  <select formControlName="prefixId"
+                    [class.text-slate-400]="!guarantorForm.value.prefixId"
+                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    <option [ngValue]="null" disabled>เลือก</option>
+                    @for (p of prefixes(); track p.id) { <option [ngValue]="p.id" class="text-slate-800">{{ p.name }}</option> }
+                  </select>
+                </div>
+                <div><label class="mb-1 block text-sm text-slate-600">ชื่อ <span class="text-red-500">*</span></label><input type="text" formControlName="firstName" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+                <div><label class="mb-1 block text-sm text-slate-600">นามสกุล <span class="text-red-500">*</span></label><input type="text" formControlName="lastName" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+                <div><label class="mb-1 block text-sm text-slate-600">หมายเลขบัตรประจำตัวประชาชน <span class="text-red-500">*</span></label><input type="text" formControlName="idCardNo" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+                <div></div>
+                <div><label class="mb-1 block text-sm text-slate-600">CIF <span class="text-red-500">*</span></label><input type="text" formControlName="cif" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+                <div><label class="mb-1 block text-sm text-slate-600">เลขที่ <span class="text-red-500">*</span></label><input type="text" formControlName="addressNo" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+              </div>
+              <div class="border-t border-slate-100 pt-4">
+                <div class="grid grid-cols-2 gap-4">
+                  <div><label class="mb-1 block text-xs text-slate-500">หมู่</label><input type="text" formControlName="moo" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+                  <div><label class="mb-1 block text-xs text-slate-500">อาคาร</label><input type="text" formControlName="building" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+                  <div><label class="mb-1 block text-xs text-slate-500">เลขที่ห้อง</label><input type="text" formControlName="roomNo" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+                  <div><label class="mb-1 block text-xs text-slate-500">ชั้นที่</label><input type="text" formControlName="floor" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+                  <div><label class="mb-1 block text-xs text-slate-500">หมู่บ้าน</label><input type="text" formControlName="village" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+                  <div><label class="mb-1 block text-xs text-slate-500">ตรอก/ซอย</label><input type="text" formControlName="alley" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+                  <div><label class="mb-1 block text-xs text-slate-500">ถนน</label><input type="text" formControlName="road" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+                  <div><label class="mb-1 block text-xs text-slate-500">จังหวัด</label><input type="text" formControlName="province" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+                  <div><label class="mb-1 block text-xs text-slate-500">อำเภอ/เขต</label><input type="text" formControlName="district" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+                  <div><label class="mb-1 block text-xs text-slate-500">ตำบล/แขวง</label><input type="text" formControlName="subDistrict" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+                  <div><label class="mb-1 block text-xs text-slate-500">รหัสไปรษณีย์</label><input type="text" formControlName="postalCode" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+                  <div><label class="mb-1 block text-xs text-slate-500">โทรศัพท์</label><input type="text" formControlName="phone" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+                  <div><label class="mb-1 block text-xs text-slate-500">สัญชาติ</label><input type="text" formControlName="nationality" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex justify-end gap-3 border-t border-slate-200 px-6 py-4">
+              <button type="button" (click)="showGuarantorPopup.set(false)" class="rounded-lg border border-slate-300 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50">ยกเลิก</button>
+              <button type="button" (click)="saveGuarantor()" class="rounded-lg bg-green-700 px-4 py-2 text-sm font-semibold text-white hover:bg-green-800">บันทึก</button>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- ===== Popup เงินฝาก ===== -->
+      @if (showDepositPopup()) {
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div class="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-xl bg-white shadow-xl">
+            <div class="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+              <h3 class="font-semibold text-slate-800">หลักประกันเงินฝาก</h3>
+              <button type="button" (click)="showDepositPopup.set(false)" class="text-slate-400 hover:text-slate-600">✕</button>
+            </div>
+
+
+            <div class="space-y-4 p-6" [formGroup]="depositForm">
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <label class="mb-1 block text-sm text-slate-600">ประเภทบัญชีเงินฝาก <span class="text-red-500">*</span></label>
+                  <select formControlName="depositAccountTypeId"
+                    [class.text-slate-400]="!depositForm.value.depositAccountTypeId"
+                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    <option [ngValue]="null" disabled>เลือก</option>
+                    @for (t of depositAccountTypes(); track t.id) { <option [ngValue]="t.id" class="text-slate-800">{{ t.name }}</option> }
+                  </select>
+                </div>
+                <div><label class="mb-1 block text-sm text-slate-600">เลขที่บัญชีเงินฝาก <span class="text-red-500">*</span></label><input type="text" formControlName="accountNo" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+
+                <div><label class="mb-1 block text-sm text-slate-600">ชื่อบัญชีเงินฝาก <span class="text-red-500">*</span></label><input type="text" formControlName="accountName" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+                <div><label class="mb-1 block text-sm text-slate-600">สาขาที่เป็นเจ้าของบัญชีเงินฝาก <span class="text-red-500">*</span></label><input type="text" formControlName="branchOwner" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+
+                <div><label class="mb-1 block text-sm text-slate-600">มูลค่าหลักประกัน (บาท) <span class="text-red-500">*</span></label><input type="number" formControlName="collateralValue" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+                <div><label class="mb-1 block text-sm text-slate-600">มูลค่าหลักประกัน (ตัวอักษร)</label><input type="text" [value]="toThaiText(depositForm.value.collateralValue)" readonly class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-500" /></div>
+
+                <div><label class="mb-1 block text-sm text-slate-600">จำนวนเงินที่ใช้เป็นหลักประกัน (บาท) <span class="text-red-500">*</span></label><input type="number" formControlName="collateralAmount" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+                <div><label class="mb-1 block text-sm text-slate-600">จำนวนเงินที่ใช้เป็นหลักประกัน (ตัวอักษร)</label><input type="text" [value]="toThaiText(depositForm.value.collateralAmount)" readonly class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-500" /></div>
+              </div>
+            </div>
+
+
+            <div class="flex justify-end gap-3 border-t border-slate-200 px-6 py-4">
+              <button type="button" (click)="showDepositPopup.set(false)" class="rounded-lg border border-slate-300 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50">ยกเลิก</button>
+              <button type="button" (click)="saveDeposit()" class="rounded-lg bg-green-700 px-4 py-2 text-sm font-semibold text-white hover:bg-green-800">บันทึก</button>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- ===== Popup เครื่องจักร ===== -->
+      @if (showMachinePopup()) {
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div class="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-xl bg-white shadow-xl">
+            <div class="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+              <h3 class="font-semibold text-slate-800">เครื่องจักร</h3>
+              <button type="button" (click)="showMachinePopup.set(false)" class="text-slate-400 hover:text-slate-600">✕</button>
+            </div>
+            <div class="space-y-4 p-6" [formGroup]="machineForm">
+              <div>
+                <p class="mb-1 text-sm text-slate-600">ประเภทการมีทะเบียน</p>
+                <div class="flex gap-6">
+                  <label class="flex items-center gap-2 text-sm text-slate-700">
+                    <input type="radio" formControlName="isRegistered" [value]="true" /> มีทะเบียน
+                  </label>
+                  <label class="flex items-center gap-2 text-sm text-slate-700">
+                    <input type="radio" formControlName="isRegistered" [value]="false" /> ไม่มีทะเบียน
+                  </label>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-4">
+                <div><label class="mb-1 block text-sm text-slate-600">รายการเครื่องจักรและอุปกรณ์ <span class="text-red-500">*</span></label><input type="text" formControlName="machineList" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+                <div><label class="mb-1 block text-sm text-slate-600">ประเภท</label><input type="text" formControlName="machineType" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+                <div><label class="mb-1 block text-sm text-slate-600">ชื่อเครื่องจักร <span class="text-red-500">*</span></label><input type="text" formControlName="machineName" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+                <div><label class="mb-1 block text-sm text-slate-600">ยี่ห้อ <span class="text-red-500">*</span></label><input type="text" formControlName="brand" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+                <div><label class="mb-1 block text-sm text-slate-600">รุ่น <span class="text-red-500">*</span></label><input type="text" formControlName="model" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+
+
+                <div>
+                  <label class="mb-1 block text-sm text-slate-600">ปีผลิต</label>
+                  <select formControlName="year"
+                    [class.text-slate-400]="!machineForm.value.year"
+                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    <option [ngValue]="null" disabled>เลือกปี</option>
+                    @for (y of buddhistYears; track y) { <option [ngValue]="y" class="text-slate-800">{{ y }}</option> }
+                  </select>
+                </div>
+
+
+                <div><label class="mb-1 block text-sm text-slate-600">หมายเลขเครื่อง (Serial Number) <span class="text-red-500">*</span></label><input type="text" formControlName="serialNo" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+                <div><label class="mb-1 block text-sm text-slate-600">จำนวนเครื่อง <span class="text-red-500">*</span></label><input type="number" formControlName="quantity" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+
+                <div><label class="mb-1 block text-sm text-slate-600">มูลค่าหลักประกัน (บาท) <span class="text-red-500">*</span></label><input type="number" formControlName="collateralValue" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+                <div><label class="mb-1 block text-sm text-slate-600">มูลค่าหลักประกัน (ตัวอักษร) <span class="text-red-500">*</span></label><input type="text" [value]="toThaiText(machineForm.value.collateralValue)" readonly class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-500" /></div>
+
+                <div><label class="mb-1 block text-sm text-slate-600">จำนวนเงินที่ใช้เป็นหลักประกัน (บาท) <span class="text-red-500">*</span></label><input type="number" formControlName="collateralAmount" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+                <div><label class="mb-1 block text-sm text-slate-600">จำนวนเงินที่ใช้เป็นหลักประกัน (ตัวอักษร) <span class="text-red-500">*</span></label><input type="text" [value]="toThaiText(machineForm.value.collateralAmount)" readonly class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-500" /></div>
+
+                <!-- เฉพาะมีทะเบียน: หน่วยงาน + ประเภทจดทะเบียน -->
+                @if (machineForm.value.isRegistered) {
+                  <div><label class="mb-1 block text-sm text-slate-600">หน่วยงานที่ออกเลขทะเบียน <span class="text-red-500">*</span></label><input type="text" formControlName="issuingAgency" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+                  <div><label class="mb-1 block text-sm text-slate-600">ประเภทจดทะเบียน</label><input type="text" formControlName="regType" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+                }
+
+                <!-- ที่อยู่ที่ตั้ง -->
+                <div><label class="mb-1 block text-sm text-slate-600">เลขที่ตั้งเครื่องจักร <span class="text-red-500">*</span></label><input type="text" formControlName="locationNo" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+                <div><label class="mb-1 block text-sm text-slate-600">หมู่ที่</label><input type="text" formControlName="moo" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+                <div><label class="mb-1 block text-sm text-slate-600">อาคาร</label><input type="text" formControlName="building" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+                <div><label class="mb-1 block text-sm text-slate-600">เลขที่ห้อง</label><input type="text" formControlName="roomNo" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+                <div><label class="mb-1 block text-sm text-slate-600">ชั้นที่</label><input type="text" formControlName="floor" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+                <div><label class="mb-1 block text-sm text-slate-600">หมู่บ้าน</label><input type="text" formControlName="village" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+                <div><label class="mb-1 block text-sm text-slate-600">ตรอก/ซอย</label><input type="text" formControlName="alley" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+                <div><label class="mb-1 block text-sm text-slate-600">ถนน</label><input type="text" formControlName="road" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+                <div><label class="mb-1 block text-sm text-slate-600">จังหวัด <span class="text-red-500">*</span></label><input type="text" formControlName="province" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+                <div><label class="mb-1 block text-sm text-slate-600">อำเภอ/เขต <span class="text-red-500">*</span></label><input type="text" formControlName="district" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+                <div><label class="mb-1 block text-sm text-slate-600">ตำบล/แขวง <span class="text-red-500">*</span></label><input type="text" formControlName="subDistrict" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+                <div><label class="mb-1 block text-sm text-slate-600">รหัสไปรษณีย์ <span class="text-red-500">*</span></label><input type="text" formControlName="postalCode" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+
+                <!-- เฉพาะมีทะเบียน: เลขหนังสือสำคัญ + วันจดทะเบียน -->
+                @if (machineForm.value.isRegistered) {
+                  <div><label class="mb-1 block text-sm text-slate-600">เลขที่หนังสือสำคัญแสดงการจดทะเบียนเครื่องจักร (ร.2/1) <span class="text-red-500">*</span></label><input type="text" formControlName="docNo" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+                  <div><label class="mb-1 block text-sm text-slate-600">วันที่จดทะเบียนเครื่องจักรกับสจก. <span class="text-red-500">*</span></label><input type="date" formControlName="regDate" [class.text-slate-400]="!machineForm.value.regDate" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+                } @else {
+                  <div><label class="mb-1 block text-sm text-slate-600">ประเภทเอกสารอ้างอิง <span class="text-red-500">*</span></label><input type="text" formControlName="refDocType" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+                  <div><label class="mb-1 block text-sm text-slate-600">ชนิด/ประเภทเครื่องจักร <span class="text-red-500">*</span></label><input type="text" formControlName="machineKind" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+                }
+
+                <div><label class="mb-1 block text-sm text-slate-600">ประเทศที่ผลิต <span class="text-red-500">*</span></label><input type="text" formControlName="productionCountry" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+                
+                <div>
+                  <label class="mb-1 block text-sm text-slate-600">ปีที่ซื้อ (พ.ศ.) <span class="text-red-500">*</span></label>
+                  <select formControlName="purchaseYear"
+                    [class.text-slate-400]="!machineForm.value.purchaseYear"
+                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    <option [ngValue]="null" disabled>เลือกปี</option>
+                    @for (y of buddhistYears; track y) { <option [ngValue]="y" class="text-slate-800">{{ y }}</option> }
+                  </select>
+                </div>
+
+                <div><label class="mb-1 block text-sm text-slate-600">หมวดหมู่ทรัพย์ <span class="text-red-500">*</span></label><input type="text" formControlName="assetGroup" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+                <div><label class="mb-1 block text-sm text-slate-600">วันที่เริ่มใช้งาน <span class="text-red-500">*</span></label><input type="date" formControlName="startDate" [class.text-slate-400]="!machineForm.value.startDate" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+                <div><label class="mb-1 block text-sm text-slate-600">ราคาซื้อ (บาท) <span class="text-red-500">*</span></label><input type="number" formControlName="purchasePrice" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+                <div><label class="mb-1 block text-sm text-slate-600">สถานะการใช้งาน <span class="text-red-500">*</span></label><input type="text" formControlName="usageStatus" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+                <div class="col-span-2"><label class="mb-1 block text-sm text-slate-600">หมายเหตุ</label><input type="text" formControlName="remark" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+              </div>
+            </div>
+            <div class="flex justify-end gap-3 border-t border-slate-200 px-6 py-4">
+              <button type="button" (click)="showMachinePopup.set(false)" class="rounded-lg border border-slate-300 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50">ยกเลิก</button>
+              <button type="button" (click)="saveMachine()" class="rounded-lg bg-green-700 px-4 py-2 text-sm font-semibold text-white hover:bg-green-800">บันทึก</button>
+            </div>
+          </div>
+        </div>
+      }
+
+
+    </form>
+  </main>
+</div>
